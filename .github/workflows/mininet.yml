@@ -1,0 +1,69 @@
+name: Mininet experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mininet.yml
+      - run_lab.sh
+      - setup_and_test.py
+      - smart_switch.py
+      - setup_ovs_queues.sh
+      - benchmark_results.py
+      - requirements.txt
+
+permissions:
+  contents: read
+
+jobs:
+  shared-link:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the controller logic and web build
+        run: bash run_lab.sh --check
+      - name: Run the local three-host experiment
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          # The emulator uses only its own network namespaces and virtual
+          # links. The controller listens on loopback for this job only.
+          if ! modinfo openvswitch >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+          fi
+          bash run_lab.sh --install
+      - name: Record reproducibility information
+        run: |
+          set -euo pipefail
+          {
+            echo "Source $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            uname -sr
+            /usr/bin/python3 --version
+            ovs-vsctl --version
+            iperf3 --version
+            dpkg-query -W mininet openvswitch-switch iproute2
+            .venv/bin/python -m pip freeze
+          } > environment.txt
+          {
+            echo '### Receiver measurements'
+            echo
+            echo '~~~text'
+            cat runs/*/benchmark_output.txt
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve the measurements and software versions
+        uses: actions/upload-artifact@v7
+        with:
+          name: switchyard-mininet
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            runs/*/benchmark_output.txt
+            runs/*/report.html
+            environment.txt
