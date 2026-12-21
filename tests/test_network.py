@@ -7,6 +7,8 @@ Only a real lab can verify wire encoding, kernel shaping and receiver rates.
 from contextlib import redirect_stdout
 from importlib import import_module
 from io import StringIO
+from pathlib import Path
+import runpy
 from types import ModuleType, SimpleNamespace as Record
 import unittest
 from unittest.mock import Mock, patch
@@ -51,6 +53,29 @@ def topology_module():
         "mininet.node": Record(OVSSwitch=Mock(), RemoteController=Mock()),
         "mininet.topo": Record(Topo=object),
     })
+
+
+class LauncherTests(unittest.TestCase):
+    def test_compatibility_before_first_ryu_import(self):
+        # Supplying JUST the manager prevents the launcher from touching
+        # ryu.base.app_manager (which imports the WSGI stack) too early.
+        wsgi = ModuleType("eventlet.wsgi")
+        eventlet = ModuleType("eventlet")
+        eventlet.wsgi = wsgi
+
+        def start(args):
+            self.assertTrue(hasattr(wsgi, "ALREADY_HANDLED"))
+            self.assertIn("127.0.0.1", args)
+            self.assertEqual(args[-1], "smart_switch")
+
+        modules = {"eventlet": eventlet, "eventlet.wsgi": wsgi,
+                   "ryu.cmd.manager": Record(main=start)}
+        path = Path(__file__).resolve().parents[1] / "smart_switch.py"
+        with patch.dict("sys.modules", modules), self.assertRaises(
+            SystemExit
+        ) as exit_info:
+            runpy.run_path(str(path), run_name="__main__")
+        self.assertEqual(exit_info.exception.code, 0)
 
 
 class ControllerTests(unittest.TestCase):

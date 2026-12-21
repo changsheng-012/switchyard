@@ -1,12 +1,31 @@
 """OpenFlow 1.3 learning switch for an isolated, untagged Mininet LAN.
 
-Run with the controller virtual environment's Python. The launcher at the
-bottom starts Ryu on loopback. The app can also be loaded by ryu-manager.
+Run with the controller virtual environment's Python. Its launcher
+starts Ryu on loopback and imports the controller as a module.
 """
 
 import os
 import sys
 import time
+
+# Ryu imports its web stack as soon as app_manager loads. Bootstrap the
+# framework first. The manager then imports this file as "smart_switch"
+# and registers the class below, with Eventlet already initialised.
+if __name__ == "__main__":
+    # Ryu 4.34 imports this removed Eventlet sentinel even when no WSGI
+    # service is used. Supply the modern fallback in this process only.
+    import eventlet.wsgi
+
+    if not hasattr(eventlet.wsgi, "ALREADY_HANDLED"):
+        eventlet.wsgi.ALREADY_HANDLED = None
+
+    from ryu.cmd.manager import main
+
+    main(args=["--ofp-listen-host", "127.0.0.1",
+               "--ofp-tcp-listen-port", "6653", *sys.argv[1:],
+               "smart_switch"])
+    raise SystemExit(0)
+
 
 from ryu.base import app_manager
 from ryu.controller import ofp_event
@@ -232,18 +251,3 @@ class SmartSwitch(app_manager.RyuApp):
             "OpenFlow error dpid=%s xid=%s type=%s code=%s",
             msg.datapath.id, msg.xid, msg.type, msg.code,
         )
-
-
-if __name__ == "__main__":
-    # Ryu 4.34 imports this removed Eventlet sentinel even when no WSGI
-    # service is used. Supply the modern fallback in this process only.
-    import eventlet.wsgi
-
-    if not hasattr(eventlet.wsgi, "ALREADY_HANDLED"):
-        eventlet.wsgi.ALREADY_HANDLED = None
-
-    from ryu.cmd.manager import main
-
-    main(args=["--ofp-listen-host", "127.0.0.1",
-               "--ofp-tcp-listen-port", "6653", *sys.argv[1:],
-               "smart_switch"])
