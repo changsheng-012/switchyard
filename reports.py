@@ -27,10 +27,19 @@ class Report:
     fifo: tuple
     qos: tuple
     counters: tuple = ()
+    summaries: tuple = ()
 
     def averages(self, group):
-        return tuple(mean(getattr(row, field) for row in group)
-                     for field in ("loss", "udp", "tcp"))
+        if self.summaries and group is self.fifo:
+            return self.summaries[0]
+        if self.summaries and group is self.qos:
+            return self.summaries[1]
+        return row_means(group)
+
+
+def row_means(group):
+    return tuple(mean(getattr(row, field) for row in group)
+                 for field in ("loss", "udp", "tcp"))
 
 
 def read_report(path):
@@ -43,8 +52,9 @@ def read_report(path):
         raise ValueError("Expected the Switchyard benchmark header.")
     groups = {"QoS OFF": [], "QoS ON": []}
     counters = {}
+    summaries = {}
     sections = set()
-    current = None
+    current = section = None
     completed = streams = None
     for line in lines[1:]:
         line = line.strip()
@@ -75,7 +85,22 @@ def read_report(path):
             if line in sections:
                 raise ValueError("Duplicate policy section.")
             sections.add(line)
+            section = line
             current = groups[line]
+        elif re.match(r"^Mean\s*\|", line):
+            if not current or len(current) != 3 or section in summaries:
+                raise ValueError("Invalid mean row.")
+            _, loss, tcp, udp, _ = line.split("|")
+            values = float(loss), float(udp), float(tcp)
+            # The writer averages before printing rounded rows. Allow at
+            # most one unit of the last printed place across both roundings.
+            tolerances = (.010001, .001001, .001001)
+            for given, observed, limit in zip(values, row_means(current),
+                                              tolerances):
+                if (not math.isfinite(given) or given < 0
+                        or abs(given - observed) > limit):
+                    raise ValueError("Mean inconsistent with trials.")
+            summaries[section] = values
         elif re.match(r"^\d+\s*\|", line):
             if current is None:
                 raise ValueError("Trial without a policy.")
@@ -97,5 +122,9 @@ def read_report(path):
         raise ValueError("A full run contains three pairs of measurements.")
     if counters and len(counters) != 12:
         raise ValueError("Incomplete switch counters.")
+    if summaries and len(summaries) != 2:
+        raise ValueError("Missing policy mean.")
+    values = tuple(summaries[name] for name in groups if name in summaries)
     return Report(completed, streams, tuple(groups["QoS OFF"]),
-                  tuple(groups["QoS ON"]), tuple(sorted(counters.values())))
+                  tuple(groups["QoS ON"]), tuple(sorted(counters.values())),
+                  values)

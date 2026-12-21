@@ -135,6 +135,15 @@ class ReportTests(unittest.TestCase):
     def test_legacy_report_without_counters(self):
         self.assertFalse(self.read(fixture(False)).counters)
 
+    def test_keep_verified_means_before_rounding(self):
+        report = read_report(ROOT / "evidence/receiver-results.txt")
+        self.assertEqual(report.averages(report.qos), (0.0, 2.949, 1.8))
+        data = fixture().splitlines()
+        i = next(i for i, line in enumerate(data) if "Mean |" in line)
+        data[i] = data[i].replace("6.00", "9.99")
+        with self.assertRaisesRegex(ValueError, "Mean inconsistent"):
+            self.read("\n".join(data))
+
     def test_reject_bad_counts_or_missing_trial(self):
         data = fixture()
         cases = [
@@ -199,8 +208,10 @@ class SiteTests(unittest.TestCase):
         doc = self.structure
         self.assertEqual(len(doc.ids), len(set(doc.ids)))
         self.assertFalse(doc.targets.difference(doc.ids))
+        run_id = (ROOT / "evidence/run.txt").read_text().strip()
         self.assertEqual(doc.resources, {
             REPO, REPO + "/archive/refs/heads/main.zip",
+            REPO + "/actions/runs/" + run_id,
         })
         self.assertNotIn("@@", self.page)
 
@@ -214,11 +225,24 @@ class SiteTests(unittest.TestCase):
             self.assertIn(selector + ".shell .view-" + "-".join(keys),
                           self.page)
 
-    def test_demo_has_no_results_or_tracking(self):
-        self.assertIn("No lab report loaded", self.page)
-        self.assertNotIn("Switch counters · 12 checks", self.page)
+    def test_demo_separates_measured_results_and_simulator(self):
+        self.assertIn('id="sim" aria-label="Simulator" checked', self.page)
+        self.assertIn("Measured · Mininet on Ubuntu", self.page)
+        self.assertIn("Switch counters · 12 checks", self.page)
+        self.assertIn("38 / 9,375", self.page)
+        self.assertIn("0 / 9,375", self.page)
+        self.assertIn("29.52%", self.page)
         self.assertNotIn("<script", self.page)
         self.assertEqual(self.page.count("data:font/ttf;base64,"), 4)
+
+    def test_new_report_replaces_published_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "results.txt"
+            path.write_text(fixture(), encoding="utf-8")
+            page = render(read_report(path))
+        self.assertIn("Imported ·", page)
+        self.assertNotIn("View experiment log", page)
+        self.assertNotIn("38 / 9,375", page)
 
     def test_replay_has_five_frames_for_every_load(self):
         self.assertEqual(self.page.count('class="bufferpair"'), 80)

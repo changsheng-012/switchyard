@@ -195,7 +195,7 @@ def insight(fifo, qos, on):
             f"{fifo.download.mbps:.2f} to {qos.download.mbps:.2f} Mbps.")
 
 
-def comparison(before, after):
+def comparison(before, after, rate_digits=2):
     """Common display units, with separate scales for loss and throughput."""
     result = ['<div class="scroll"><table><thead><tr><th>Metric</th>'
               '<th>Shared FIFO</th><th>Priority QoS</th><th>Change</th>'
@@ -204,16 +204,18 @@ def comparison(before, after):
         ("UDP packet loss", "%", 100), ("Video throughput", " Mbps", 5),
         ("File throughput", " Mbps", 5),
     )):
+        digits = rate_digits if i else 2
         result.append(f'<tr><td>{name}</td>')
         for idx, value in enumerate((before[i], after[i])):
             width = min(100, 100 * value / extent)
             result.append(f'<td><div class="pairvalue"><div class="barpair">'
                           f'<i class="{"accent" if idx else ""}" '
                           f'style="width:{width:.2f}%"></i></div>'
-                          f'{value:.2f}{unit}</div></td>')
+                          f'{value:.{digits}f}{unit}</div></td>')
         diff = after[i] - before[i]
-        diff = diff if abs(diff) >= .005 else 0
-        result.append(f'<td>{diff:+.2f}{" pp" if not i else unit}</td></tr>')
+        diff = diff if abs(diff) >= .5 * 10 ** -digits else 0
+        result.append(f'<td>{diff:+.{digits}f}'
+                      f'{" pp" if not i else unit}</td></tr>')
     delta = before[0] - after[0]
     message = ("Both policies have the same UDP loss at this precision."
                if abs(delta) < .005 else
@@ -293,7 +295,7 @@ def replay_content(pair, fifo, qos, css):
     for i, (a, b) in enumerate(window):
         strip.append(
             f'<label for="frame{i}"><strong>#{a.number}</strong>'
-            f'<span>{a.at_ms:.1f}<small> ms</small></span></label>'
+            f'<span>{a.at_ms:.2f}<small> ms</small></span></label>'
         )
         if a.dropped and not b.dropped:
             why = "Video gets through because Q1 has its own space."
@@ -311,9 +313,9 @@ def replay_content(pair, fifo, qos, css):
         )
         cards.append(states([*pair, f"frame{i}"], panel, css))
     centre = window[2]
-    scope = ("First difference in video admission"
+    scope = ("First video packet handled differently"
              if centre[0].dropped != centre[1].dropped
-             else "Busy moment · same admission decisions")
+             else "Busy moment · both policies agree")
     top = (f'<div class="spread subtitle"><h2>{scope}</h2>'
            '<span class="tag">Choose a packet</span></div>'
            '<div class="strip">' + "".join(strip) + '</div>')
@@ -338,7 +340,7 @@ def simulator(css):
                     '10 seconds · 5 Mbps shared link</div>' +
                     comparison(model_values(fifo), model_values(qos))
                     + '<p>Both policies see identical packet arrivals. '
-                    'Lab results show only imported runs.</p>'
+                    'Open Lab results to compare the Linux measurements.</p>'
                     '<label class="textlink" for="replay">'
                     + icon("replay") + 'Replay video packets</label></div>')
             values["MODELPAIRS"] += states(pair, text, css)
@@ -450,7 +452,7 @@ def counter_table(report):
     )
 
 
-def lab_results(report):
+def lab_results(report, run_number=None):
     if report is None:
         return (
             '<div class="reportdata"><h3>No lab report loaded</h3>'
@@ -469,15 +471,34 @@ def lab_results(report):
                 f'<td>{sample.loss:.2f}%</td><td>{sample.udp:.3f}</td>'
                 f'<td>{sample.tcp:.3f}</td></tr>'
             )
+    origin = "Imported"
+    proof = ""
+    if run_number:
+        origin = "Measured · Mininet on Ubuntu 22.04"
+        proof = (
+            '<p>Both sources sent to h2 across the same 5 Mbps port. '
+            'This recorded experiment stays fixed when you change '
+            'the simulator settings. '
+            f'<a class="sourcelink" href="{REPO}/actions/runs/{run_number}">'
+            'View experiment log</a></p>'
+        )
     when = escape(report.completed.isoformat(sep=" ", timespec="seconds"))
     summary = comparison(report.averages(report.fifo),
-                         report.averages(report.qos))
+                         report.averages(report.qos), rate_digits=3)
+    totals = []
+    for name, group in (("FIFO", report.fifo), ("QoS", report.qos)):
+        lost = sum(row.lost for row in group)
+        count = sum(row.packets for row in group)
+        totals.append(f'<span>{name} <strong>{lost:,} / {count:,}</strong>'
+                      '</span>')
+    loss_line = ('<div class="totals"><b>UDP packets lost</b>'
+                 + "".join(totals) + '</div>')
     return (
-        f'<div class="reportdata"><div class="tag">Imported · {when} · '
+        f'<div class="reportdata"><div class="tag">{origin} · {when} · '
         f'TCP streams {report.streams}</div>'
-        '<h3>Three trials per policy</h3>' + summary +
-        '<p>Means use the rounded rows in benchmark_output.txt. '
-        'See the text report for the comparison before row rounding.</p>'
+        '<h3>Three trials per policy</h3>' + proof + loss_line + summary +
+        '<p>The benchmark averages receiver measurements before rounding. '
+        'The table below shows the individual trials.</p>'
         '<div class="scroll"><table><thead><tr><th>Pair</th>'
         '<th>Policy</th><th>UDP lost / total</th><th>UDP loss</th>'
         '<th>UDP Mbps</th><th>TCP Mbps</th></tr></thead><tbody>'
@@ -492,7 +513,19 @@ def render(report=None, download=False):
     parts = controls(report is not None, css)
     parts.update(simulator(css))
     parts.update(flow_traces(css))
-    parts["RESULTS"] = lab_results(report)
+    if report is None:
+        # A pinned run is rendered only on the lab tab. An explicitly
+        # imported user report always takes precedence over the example.
+        base = ROOT / "evidence"
+        run_id = (base / "run.txt").read_text(encoding="ascii").strip()
+        if not run_id.isdecimal():
+            raise ValueError("Expected the GitHub Actions run number.")
+        pinned = read_report(base / "receiver-results.txt")
+        if len(pinned.counters) != 12:
+            raise ValueError("The published example needs all 12 counters.")
+        parts["RESULTS"] = lab_results(pinned, run_id)
+    else:
+        parts["RESULTS"] = lab_results(report)
     for name, prefix, rates in (
         ("VIDEO", "v", VIDEOS), ("TCP", "t", DOWNLOADS),
     ):

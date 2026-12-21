@@ -66,7 +66,10 @@
 <div class="note">
 <div class="eyebrow">@@i:insight@@What changed?</div>
 <div aria-live="polite">@@INSIGHT@@</div>
+<div class="nextsteps">
 <label class="textlink" for="replay">@@i:replay@@Replay video packets</label>
+<label class="textlink" for="labview">@@i:compare@@View measured results</label>
+</div>
 </div>
 </section>
 <div class="fineprint">@@i:info@@<p>Simulation with a fixed seed, 1,000-byte packets and a bursty file source. This model omits TCP feedback and protocol overhead. <label class="inline" for="guide">Read the assumptions</label></p></div>
@@ -143,7 +146,7 @@
 </section>
 <section><h2>Prove it on the switch</h2>
 <p>The first demonstration sends both streams from h1 to different receivers. To measure competition on the 5 Mbps link, the benchmark changes the file route to h3 → h2. It repeats the same workload three times per policy and checks flow actions and queue counters.</p>
-<p>Report only measured results from your run. A zero-loss baseline gives no evidence that QoS reduced loss. Three pairs describe those measurements and cannot establish a universal improvement.</p>
+<p>The published Lab results tab shows a recorded Ubuntu experiment. A locally imported report replaces that example. A zero-loss baseline gives no evidence that QoS reduced loss. Three pairs describe those measurements and cannot establish a universal improvement.</p>
 <button type="button" class="button dark" popovertarget="local">@@i:terminal@@Running the experiment</button>
 </section>
 </div>

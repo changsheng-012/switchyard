@@ -2,6 +2,9 @@
 
 **SDN-Based Dynamic QoS Controller** · Patel Raj Dharmeshkumar · Nirma University
 
+[![Python checks](https://github.com/changsheng-012/switchyard/actions/workflows/checks.yml/badge.svg)](https://github.com/changsheng-012/switchyard/actions/workflows/checks.yml)
+[![Mininet experiment](https://github.com/changsheng-012/switchyard/actions/workflows/mininet.yml/badge.svg)](https://github.com/changsheng-012/switchyard/actions/workflows/mininet.yml)
+
 [**Open the interactive lab**](https://changsheng-012.github.io/switchyard/) · [**Download the project ZIP**](https://github.com/changsheng-012/switchyard/archive/refs/heads/main.zip)
 
 At 184.98 ms, video packet **#70** arrives at a busy switch. In the default
@@ -14,6 +17,11 @@ Switchyard combines a browser simulator with a separate Ryu and Mininet
 experiment. The simulator exposes the contents of each buffer at arrival.
 The Linux experiment measures receiver loss and throughput, then checks
 the installed OpenFlow actions and Linux queue counters.
+
+**What happened on Linux?** In [three paired Mininet trials](https://github.com/changsheng-012/switchyard/actions/runs/50808046842),
+shared FIFO lost 38 of 9,375 UDP packets. Priority QoS lost 0 of 9,375.
+Mean TCP throughput fell from 1.856 to 1.800 Mbps. Select **View measured
+results** in the simulator to inspect the raw counts and queue actions.
 
 [Start here](#start-here) · [Architecture](#architecture) · [Installation](#installation) · [Manual lab](#how-to-run) · [Results](#results) · [Development](#development)
 
@@ -40,9 +48,9 @@ simulator. The online version runs the same model.
    **Reset** returns to the first experiment.
 
 **The simulator uses a Python packet model.** Its animated markers show
-direction. The flow inspector uses example addresses and actions. Only
-the **Lab results** view of a locally generated report contains receiver
-measurements from an experiment.
+direction. The flow inspector uses representative rules. **Benchmarks →
+Lab results** displays a recorded Ubuntu experiment. Importing your own log
+replaces the example in the generated local report.
 
 ### Run the actual networking lab
 
@@ -343,6 +351,38 @@ cat benchmark_output.txt
 
 ## Results
 
+### Measured on a Linux VM
+
+The [recorded run](https://github.com/changsheng-012/switchyard/actions/runs/50808046842)
+used [revision 0d4757a](https://github.com/changsheng-012/switchyard/commit/0d4757a82556a1c25193e65c7ae7d3266a932049)
+on an Ubuntu 22.04 GitHub-hosted VM with Mininet 2.3.0, Open vSwitch 2.17.12,
+Ryu 4.34 and iperf3 3.9. Each ten-second trial sent 3 Mbps of UDP traffic and
+one TCP stream to h2. The sender hosts were different. Both data flows
+left the switch through port 2.
+
+| Measured at the receivers | Shared FIFO | Priority QoS |
+| --- | ---: | ---: |
+| UDP packets lost in each trial | 10, 14, 14 | 0, 0, 0 |
+| UDP datagrams lost / sent | 38 / 9,375 | 0 / 9,375 |
+| Mean UDP loss | 0.41% | 0.00% |
+| Mean UDP throughput | 2.944 Mbps | 2.949 Mbps |
+| Mean TCP throughput | 1.856 Mbps | 1.800 Mbps |
+
+UDP loss fell by **0.405 percentage points**. TCP gave up about **0.056 Mbps**.
+All three pairs favoured the priority policy for UDP loss. The baseline loss
+was much lower than the proposed 30–50%. Real TCP adjusts its sending rate,
+while the browser's file source continues offering a fixed average load.
+The two workloads differ. These short runs establish neither a guaranteed
+loss rate nor an improvement in call quality or end-to-end delay.
+
+[Inspect the receiver output and 12 switch checks](evidence/receiver-results.txt).
+The checked-in report is the final text block from the job log, with the
+logging timestamps removed. Its [run number](evidence/run.txt) links the
+browser view to the experiment. The public reference stays fixed across
+runs. The **Mininet experiment** workflow also provides a manual run option
+under **Actions** and retains a fresh report, software versions and receiver
+output as a short-lived artifact.
+
 ### Replay the scheduling decision
 
 For each offered load, both policies process identical arrivals. The simulator
@@ -362,7 +402,7 @@ are outside this metric.
 ### Reproducible browser example
 
 These figures come from `simulate(3, 4, priority)`. They illustrate
-the model's default workload. No Linux benchmark data ships with the demo.
+the model's default workload. The Linux measurements appear separately above.
 
 | Model outcome over 10 seconds | Shared FIFO | Priority QoS |
 | --- | ---: | ---: |
@@ -384,13 +424,14 @@ retransmissions, packet headers and link propagation. The real lab uses
 iperf3, actual TCP feedback and 1,200-byte UDP payloads. Treat the two
 experiments separately.
 
-### Measured evidence
+### Inspecting a local run
 
 The local HTML report contains the receiver rates, loss, raw packet counts
 and six individual rows. Its **Change** column is priority minus FIFO.
 A negative loss change means less loss. The text report expresses the
 same result as a positive reduction and uses the original rates before
-rounding. The HTML means use the printed trial rows.
+rounding. The HTML view checks the reported means against the trial rows
+and preserves the original means to avoid a second rounding step.
 
 Each of the 12 switch checks records the action and byte count of one active
 data rule. With multiple TCP connections it shows one matching rule. The
@@ -425,8 +466,8 @@ bash run_lab.sh --check
 On Windows, `py -3 workbench.py` and `py -3 -m unittest discover -s tests -v`
 run the Python parts. The offline checks cover conservation, queue actions,
 report validation, example OpenFlow calls and page generation. Ryu and
-Mininet are replaced with test doubles for those checks. A successful CI
-run establishes no claim about Linux packet loss.
+Mininet are replaced with test doubles for those checks. A separate
+**Mininet experiment** job runs the Linux network on an isolated runner.
 
 ### GitHub Pages
 
@@ -437,8 +478,8 @@ Use `bash run_lab.sh --check` to run the offline checks.
 
 ### Publishing a standalone copy
 
-Keep `docs/index.html` in source control. The included workflow runs the
-offline checks on pushes and pull requests. After pushing the repository,
+Keep `docs/index.html` in source control. The checks workflow runs the
+offline tests on pushes and pull requests. After pushing the repository,
 open **Settings → Pages**, choose **Deploy from a branch**, select `main`
 and `/docs`, then save. See the [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 

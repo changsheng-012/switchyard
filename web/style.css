@@ -335,3 +335,13 @@ dd{margin:3px 0 10px}
  .strip span{font-size:.64rem}.strip strong{font-size:.83rem}
 }
 .sourcelink{color:#1f4fb5;font-weight:700;display:inline-block;text-underline-offset:3px}
+
+.nextsteps{display:flex;flex-direction:column;gap:11px;margin-top:auto}
+.totals{display:flex;flex-wrap:wrap;align-items:center;gap:14px 35px;
+ padding:16px 20px;background:#f4f7f9;border-radius:9px;margin:18px 0}
+.totals b{margin-right:auto}.totals strong{font:400 1rem var(--mono)}
+@media(max-width:660px){
+ .totals{gap:8px 20px;padding:12px;font-size:.9rem}
+ .totals b{width:100%}.totals strong{font-size:.84rem}
+ .strip span{font-size:.64rem}
+}
