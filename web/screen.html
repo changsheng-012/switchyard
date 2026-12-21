@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Switchyard · SDN traffic lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 36'%3E%3Cpath d='M1 7h15l12 22h13M1 29h10l4-7M41 7H30l-4 7' stroke='%23ef5926' stroke-width='7' fill='none'/%3E%3C/svg%3E">
+<meta name="description" content="Explore traffic on a shared 5 Mbps link. Compare queue policies and inspect OpenFlow actions in an offline Python networking lab.">
+<style>@@STYLES@@</style>
+</head>
+<body>
+@@SYMBOLS@@
+@@NAVINPUTS@@
+<form autocomplete="off">
+@@SETTINGS@@
+<div class="shell">
+<header class="mast">
+<div class="bound rail">
+<div class="brand"><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M1 7h15l12 22h13M1 29h10l4-7M41 7H30l-4 7" stroke="#f55c26" stroke-width="6.8" fill="none" stroke-linejoin="round"/></svg>Switchyard</div>
+<nav aria-label="Workspace">@@NAV@@</nav>
+<div class="actions">
+<label for="guide" class="button subtle" title="Field guide">@@i:book@@<span>Field guide</span></label>
+<button class="button dark" type="button" popovertarget="local">@@i:terminal@@Run locally</button>
+</div>
+</div>
+</header>
+<main class="bound">
+<section class="view sim">
+<div class="titlebar">
+<div><h1>Traffic simulator</h1><p>Two streams share a 5 Mbps link. Change the load or queue policy to see who waits.</p></div>
+<div class="buttons">
+<label for="motion" class="button outline pause">
+<span class="playing">@@i:pause@@Pause packets</span><span class="paused">@@i:play@@Resume packets</span>
+</label>
+<label for="compare" class="button dark">@@i:compare@@Compare policies</label>
+</div>
+</div>
+<div class="board">
+<div class="diagram">
+<div class="diagram-tag">@@i:model@@10 s simulation</div>
+@@DIAGRAM@@
+</div>
+<aside class="settings">
+<div class="spread"><h2>Traffic controls</h2><button class="reset" type="reset">@@i:reset@@Reset</button></div>
+<div class="setting">
+<div class="setting-label">Queue policy <button type="button" class="info" popovertarget="explain" aria-label="About scheduling policies">@@i:info@@</button></div>
+<div class="picks policy"><label for="fifo">Shared FIFO</label><label for="qos">Priority QoS</label></div>
+</div>
+<div class="setting">
+<div class="spread"><div class="setting-label"><b class="key blue"></b>Video <span>UDP</span></div><div class="units">Mbps</div></div>
+<div class="picks rates">@@VIDEO@@</div></div>
+<div class="setting">
+<div class="spread"><div class="setting-label"><b class="key green"></b>Download <span>TCP</span></div><div class="units">Mbps</div></div>
+<div class="picks rates">@@TCP@@</div></div>
+<div class="load">@@LOAD@@</div>
+</aside>
+<div class="results" aria-live="polite">@@STATS@@</div>
+</div>
+<section class="chartblock">
+<div class="chartside">
+<div class="spread"><h2>Delivered throughput <span class="units">Mbps</span></h2>
+<div class="legend"><span><b class="key blue"></b>UDP</span><span><b class="key green"></b>TCP</span></div></div>
+@@CHARTS@@
+</div>
+<div class="note">
+<div class="eyebrow">@@i:insight@@What changed?</div>
+<div aria-live="polite">@@INSIGHT@@</div>
+<label class="textlink" for="replay">@@i:replay@@Replay video packets</label>
+</div>
+</section>
+<div class="fineprint">@@i:info@@<p>Simulation with a fixed seed, 1,000-byte packets and a bursty file source. This model omits TCP feedback and protocol overhead. <label class="inline" for="guide">Read the assumptions</label></p></div>
+</section>
+<section class="view replay">
+<div class="titlebar">
+<div><h1>Packet replay</h1><p>Follow the same five video packets through two queue policies. Each snapshot shows the instant before arrival.</p></div>
+<label for="sim" class="button outline">@@i:sim@@Simulator</label>
+</div>
+<div class="paper replaycard">
+<div class="replayinputs">
+<div><div class="setting-label"><b class="key blue"></b>Video <span>Mbps</span></div><div class="picks rates">@@VIDEO@@</div></div>
+<div><div class="setting-label"><b class="key green"></b>Download <span>Mbps</span></div><div class="picks rates">@@TCP@@</div></div>
+<div class="modelstamp">@@i:model@@10 s simulation</div>
+</div>
+<div aria-live="polite">@@REPLAY@@</div>
+</div>
+<div class="fineprint">@@i:info@@<p>Each block holds one packet. Blue is video, green is file data and grey is empty. Across the full run, 95% of sent video packets waited at most the p95 value. The model counts time until the switch selects a packet and excludes travel time.</p></div>
+<div class="replaytip"><strong>Try another case.</strong> Set video to 4 Mbps and download to 1 Mbps. Watch what happens when the video queue fills while the file queue has space.</div>
+</section>
+<section class="view flows">
+<div class="titlebar"><div><h1>Flow table</h1><p>Inspect a first packet and the rule that handles later packets in the same flow.</p></div>
+<label for="sim" class="button outline">@@i:model@@Simulator</label></div>
+<div class="paper">
+<div class="bar spread"><h2>Switch s1</h2><div class="picks policy"><label for="fifo">Shared FIFO</label><label for="qos">Priority QoS</label></div></div>
+<div class="padded thin"><p>Representative OpenFlow 1.3 rules for the current model. Select the video or download row for its packet trace.</p></div>
+<div class="scroll"><div class="flowgrid hdr"><span>Flow</span><span>From</span><span>To</span><span>Priority</span><span>Actions</span></div>
+@@RULES@@
+<div class="flowgrid"><strong>Table miss</strong><span>Any</span><span>Any</span><span>0</span><code>CONTROLLER</code></div></div>
+</div>
+<section class="paper trace">
+<div class="bar spread"><h2>Packet trace</h2><div class="picks"><label for="tracev">UDP</label><label for="tracet">TCP</label></div></div>
+<div class="tracebody"><div class="steps">@@STEPS@@</div><div class="tracepane">@@TRACE@@</div></div>
+</section>
+<div class="fineprint">@@i:info@@<p>Assumes h2 has already been learned during ping. Reverse traffic and the iperf3 control connections have additional rules. For unknown destinations, Ryu floods the first frame without installing a permanent flood rule.</p></div>
+</section>
+<section class="view compare">
+<div class="titlebar"><div><h1>Benchmarks</h1><p>Compare the delivery cost of prioritising video. Lower UDP loss and higher TCP throughput are desirable.</p></div>
+<div class="buttons"><label class="button outline" for="sim">@@i:model@@Simulator</label><button type="button" class="button dark" popovertarget="local">@@i:terminal@@Run locally</button></div></div>
+<div class="paper report">
+<div class="spread bar"><h2>Policy comparison</h2><div class="picks policy"><label for="compare">Model</label><label for="labview">Lab results</label></div></div>
+<div class="modelbody">
+<div class="inlineinputs"><div><span class="setting-label"><b class="key blue"></b>Video · Mbps</span><div class="picks rates">@@VIDEO@@</div></div>
+<div><span class="setting-label"><b class="key green"></b>Download · Mbps</span><div class="picks rates">@@TCP@@</div></div></div>
+@@MODELPAIRS@@
+</div>
+<div class="labbody">@@RESULTS@@</div>
+</div>
+<div class="fineprint">@@i:info@@<p>Loss is measured as a percentage of UDP packets. A negative change in loss means fewer video packets were dropped with priority. Check the bandwidth trade-off as well as the loss figure.</p></div>
+</section>
+<section class="view guide">
+<div class="titlebar"><div><h1>Field guide</h1><p>Read the diagram, understand the queue rules, then test them on Linux.</p></div>
+<label for="sim" class="button dark">@@i:model@@Open simulator</label></div>
+<div class="paper guidebody">
+<section><h2>Read the network</h2>
+<p>A student is on a call while a file downloads. The link to the receiver can send 5 megabits every second. If the two senders together offer more than that, packets wait. A full queue drops arriving packets. A call can stutter from delay alone.</p>
+<dl><dt>h1 and h3</dt><dd>In the benchmark h1 sends the video traffic and h3 sends file data. Both streams arrive at h2.</dd>
+<dt>Switch s1</dt><dd>Open vSwitch learns forwarding rules from the Python controller. It sends both streams through port 2.</dd>
+<dt>Ryu</dt><dd>Ryu receives a <code>PacketIn</code> for an unmatched packet. It classifies the traffic, creates a rule using <code>FlowMod</code> and forwards the first packet using <code>PacketOut</code>.</dd></dl>
+<label class="textlink" for="flows">@@i:flow@@Explore a packet trace</label>
+</section>
+<section><h2>Understand the model</h2>
+<p>With shared FIFO, packets leave in arrival order. Both streams use one 50-packet queue. With priority enabled, each stream gets a separate 25-packet queue. The scheduler favours video when both are busy.</p>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Min.</th><th>Max.</th><th>Priority</th></tr></thead><tbody><tr><td>UDP · Q1</td><td>3.5</td><td>8</td><td>0</td></tr><tr><td>TCP · Q0</td><td>1.5</td><td>2</td><td>1</td></tr></tbody></table></div>
+<p class="muted">Rates in Mbps. A lower priority number gets first access to spare capacity. The 5 Mbps parent limits the combined throughput.</p>
+<p>The simulator counts actual arrivals in a deterministic Python model over 10 seconds. Each 1,000-byte packet takes 1.6 ms to send. Seven of every ten busy slots favour UDP. TCP can borrow unused slots up to its rate cap. Packets still queued at the end are counted separately from drops.</p>
+<p>The chart groups sent packets into 200 ms intervals. Moving markers illustrate direction only. Pausing motion does not change the calculation.</p>
+<p>Replay compares identical video packet numbers and timestamps. It centres on the first time one policy accepts a packet and the other drops it. If they always agree, five arrivals around a busy FIFO moment are shown.</p>
+<label class="textlink" for="replay">@@i:replay@@Replay video packets</label>
+</section>
+<section><h2>Know the limits</h2>
+<p>In the real lab, iperf3 sends 1,200-byte UDP payloads at 3 Mbps. The TCP client adjusts to the network. The browser model has a fixed average file demand, without retransmissions, ACKs or congestion control. It illustrates the scheduling trade-off. Linux HTB and TCP can produce different results.</p>
+<p>TCP and UDP identify transport protocols. Applications can use either one. A video call can use TCP. A download can use QUIC over UDP. The classification is a deliberate simplification for this lab.</p>
+</section>
+<section><h2>Prove it on the switch</h2>
+<p>The first demonstration sends both streams from h1 to different receivers. To measure competition on the 5 Mbps link, the benchmark changes the file route to h3 → h2. It repeats the same workload three times per policy and checks flow actions and queue counters.</p>
+<p>Report only measured results from your run. A zero-loss baseline gives no evidence that QoS reduced loss. Three pairs describe those measurements and cannot establish a universal improvement.</p>
+<button type="button" class="button dark" popovertarget="local">@@i:terminal@@Running the experiment</button>
+</section>
+</div>
+</section>
+</main>
+<footer class="bound"><span>Switchyard · SDN traffic lab</span>@@SOURCE@@<span>Ryu &nbsp; / &nbsp; OpenFlow 1.3 &nbsp; / &nbsp; Mininet</span></footer>
+</div>
+</form>
+<div id="explain" class="dialog" popover>
+<div class="spread"><h2>Queue policy</h2><button type="button" class="close" popovertarget="explain" popovertargetaction="hide" aria-label="Close">@@i:close@@</button></div>
+<p><strong>Shared FIFO</strong> keeps packets in arrival order in a single 50-packet queue. A burst of downloads can fill it before the video arrives.</p>
+<p><strong>Priority QoS</strong> reserves separate space for video and file traffic, with 25 slots each. The download is limited to 2 Mbps. That limit still applies when the link has spare capacity.</p>
+</div>
+<div id="local" class="dialog" popover>
+<div class="spread"><h2>Run the Mininet lab</h2><button class="close" type="button" popovertarget="local" popovertargetaction="hide" aria-label="Close">@@i:close@@</button></div>
+<p>Use the project folder on an Ubuntu 22.04 VM. In a terminal, run the launcher as your normal user. It asks for sudo to install packages, start Open vSwitch and create the network.</p>
+<pre>bash run_lab.sh --install</pre>
+<p>For subsequent runs, use <code>bash run_lab.sh</code>. Each run has its own directory under <code>runs/</code>.</p>
+<p>Open <code>report.html</code> from that directory to see all six measurements. To build a page from an existing report, run this in the project folder.</p>
+<pre>python3 workbench.py --report benchmark_output.txt</pre>
+<p class="muted">The simulator runs independently of your computer’s network. Nothing here issues commands on your machine.</p>
+@@DOWNLOAD@@
+</div>
+</body>
+</html>

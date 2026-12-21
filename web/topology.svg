@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 374" role="img" aria-labelledby="topology-title topology-desc" class="network-map">
+  <title id="topology-title">Switchyard shared link topology</title>
+  <desc id="topology-desc">Video from h1 and bulk data from h3 enter switch s1. Its second port carries both streams to h2 at 5 Mbps. Ryu programs the switch via OpenFlow.</desc>
+  <style>
+    :where(.network-map) text{fill:#17212d;font:700 17px Arial,sans-serif}
+    :where(.network-map) .meta{fill:#536273;font:400 14px monospace}
+    :where(.network-map) .blueText{fill:#175bbf}
+    :where(.network-map) .greenText{fill:#02765b}
+    :where(.network-map) .limitText{fill:#c04110}
+  </style>
+  <defs>
+    <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#dbe1e6"/></pattern>
+    <pattern id="vents" width="5" height="4" patternUnits="userSpaceOnUse"><rect width="2.5" height="2" rx=".7" fill="#303a47"/></pattern>
+    <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#293b52"/><stop offset="1" stop-color="#182535"/></linearGradient>
+    <linearGradient id="whiteSteel" x1="0" x2="0.9" y1="0" y2=".8"><stop stop-color="white"/><stop offset="1" stop-color="#dae2eb"/></linearGradient>
+    <linearGradient id="shaded"><stop stop-color="#748397"/><stop offset="1" stop-color="#455468"/></linearGradient>
+    <filter id="shade" x="-35%" y="-70%" width="180%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+    <path id="blueRoute" d="M143 95H210Q225 95 236 106L305 175Q316 186 332 186H360"/>
+    <path id="greenRoute" d="M139 281H210Q225 281 236 270L295 211Q306 200 321 200H359"/>
+    <path id="mergeRoute" d="M468 192H683"/>
+    <g id="machine">
+      <path d="M-44 19L22 4L58 21L-9 38Z" opacity=".22" fill="#485769" filter="url(#shade)"/>
+      <g stroke="#3b4959" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M-50 13L16 0L45 13L-20 28L-50 16Z" fill="#a5b4c6"/>
+        <path d="M-50 12L15-1L45 12L-20 26Z" fill="url(#whiteSteel)"/>
+        <path d="M-12 10V-13L-5-16L7-12V12L-2 15Z" fill="#738299"/>
+        <path d="M-2 15V-12L8-16V12Z" fill="#c6d1de"/>
+        <path d="M-53-48L30-66L39-61L-45-39V7L-53 2Z" fill="#9aabbe"/>
+        <g transform="matrix(1 -.22 0 1 -45 -43)">
+          <rect y="0" width="85" height="52" rx="4" fill="url(#whiteSteel)"/>
+          <rect x="4" y="4" width="77" height="43" rx="2" fill="url(#glass)" stroke="#142533"/>
+          <circle cx="76" cy="49.5" r="1.1" fill="#12956f" stroke="none"/>
+        </g>
+        <path d="M-19 34L41 20L56 27L-4 42Z" fill="#a7b5c7"/>
+        <path d="M-19 32L41 18L56 25L-4 40Z" fill="#f3f6fb"/>
+        <path d="M-10 32L38 21M-4 35L44 24" stroke-dasharray="3.1 1.4" stroke="#64758a" stroke-width="2.2"/>
+      </g>
+    </g>
+    <g id="rack">
+      <path d="M-49-14L-5-31L50-10V5L5 23L-49 2Z" fill="url(#shaded)" stroke="#2d4056" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M5 7L50-10V5L5 23Z" fill="#bac8d7" stroke="#374a61" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-49-14L-5-31L50-10L5 7Z" fill="url(#whiteSteel)" stroke="#344961" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-44-8L-11 5M-44-4L-11 9" stroke="#283342" stroke-dasharray="3 2" stroke-width="2"/>
+      <g transform="matrix(1 -.38 0 1 11 9)">
+        <rect width="25" height="8" rx="1.5" fill="#22364c"/><path d="M4 4H21" stroke="#39edb5" stroke-dasharray="3 2" stroke-width="2"/>
+        <circle cx="32" cy="4" r="2" fill="#047957"/>
+      </g>
+    </g>
+    <g id="jacks">
+      <rect width="16" height="17" rx="1.5" fill="#9cabbc" stroke="#293b51"/>
+      <path d="M2 3H14V11H11V13H5V11H2Z" fill="#192a3c"/>
+      <path d="M4 5H12" stroke="#ccb996" stroke-width="2" stroke-dasharray="1 1"/>
+      <path d="M3 15H6M10 15H13" stroke="currentColor" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <rect width="820" height="374" fill="#f9fafb"/><rect width="820" height="374" fill="url(#grid)"/>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#fff" stroke-width="10"><use href="#blueRoute"/><use href="#greenRoute"/></g>
+    <use href="#blueRoute" stroke="#79aaf7" stroke-width="3"/><use href="#greenRoute" stroke="#67c6af" stroke-width="3"/>
+    <use href="#blueRoute" class="traveller video-line" stroke="#205fdd" stroke-width="6" stroke-dasharray="8 54"/>
+    <use href="#greenRoute" class="traveller file-line" stroke="#008968" stroke-width="6" stroke-dasharray="8 54"/>
+    <use href="#mergeRoute" stroke="#fff" stroke-width="19"/><use href="#mergeRoute" stroke="#f8c5a0" stroke-width="14"/>
+    <use href="#mergeRoute" stroke="#fff4e8" stroke-width="11"/>
+    <use href="#mergeRoute" class="traveller" stroke="#2365dc" stroke-width="6" stroke-dasharray="8 54"/>
+    <use href="#mergeRoute" class="traveller second" stroke="#008968" stroke-width="6" stroke-dasharray="8 54" stroke-dashoffset="31"/>
+    <path d="M404 62V157" stroke="#86919f" stroke-width="2.2" stroke-dasharray="4 6"/>
+    <path d="M399 79l5-5 5 5m-10 44 5 5 5-5" stroke="#8794a2" stroke-width="2"/>
+  </g>
+  <g transform="translate(314 23)">
+    <rect x="0" y="3" width="180" height="41" rx="9" fill="#d6dbe0"/>
+    <rect width="180" height="41" rx="9" fill="white" stroke="#acb7c2"/>
+    <g transform="translate(16 10)" fill="none" stroke="#405162" stroke-width="1.65" stroke-linejoin="round">
+      <rect x="3" y="3" width="15" height="15" rx="3"/><rect x="7" y="7" width="7" height="7" rx="1"/>
+      <path d="M7 0V3M11 0V3M15 0V3M7 18V21M11 18V21M15 18V21M0 7H3M0 11H3M0 15H3M18 7H21M18 11H21M18 15H21"/>
+    </g><text x="47" y="26" class="node controller">Ryu controller</text>
+  </g>
+  <text x="420" y="104" class="meta">OpenFlow 1.3</text>
+  <g transform="translate(407 187)">
+    <path d="M-92 21L-29-6L99 39L39 66Z" fill="#172335" opacity=".21" filter="url(#shade)"/>
+    <g stroke="#28384d" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M-98-17L-34-45L94 1L94 29L30 58L-98 12Z" fill="url(#shaded)"/>
+      <path d="M30 29L94 1V29L30 58Z" fill="#8999ad"/>
+      <path d="M-98-17L-34-45L94 1L30 29Z" fill="url(#whiteSteel)"/>
+      <path d="M-96-14L28 30" stroke="#9eacbd" stroke-width="1"/>
+    </g>
+    <g transform="matrix(1 .36 0 1 -91 -10)">
+      <use href="#jacks" color="#69a2ff"/><use href="#jacks" x="19" color="#ff9e59"/>
+      <use href="#jacks" x="38" color="#4dffbf"/><use href="#jacks" x="57" color="#516274"/>
+      <use href="#jacks" x="76" color="#516274"/><circle cx="104" cy="5" r="2.6" fill="#62f3bd"/>
+      <circle cx="104" cy="13" r="2.6" fill="#c7d0de"/>
+    </g>
+    <g transform="matrix(1 -.44 0 1 42 30)"><rect width="43" height="14" fill="url(#vents)"/></g>
+    <path d="M-45-24l48 17-11-8m11 8-18 1M-31-9l38 14M-31-9l10 8m-10-8 17-1M17-3l29 10-11-8m11 8-17 1" stroke="#8699ad" stroke-width="2" fill="none" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(108 89)"><use href="#machine"/>
+    <g transform="matrix(1 -.22 0 1 -45 -43)">
+      <rect x="23" y="14" width="28" height="22" rx="4" fill="#82baff"/><path d="M54 21l10-6v20l-10-6z" fill="#82baff"/>
+    </g>
+  </g>
+  <g transform="translate(106 282)">
+    <ellipse cx="0" cy="24" rx="47" ry="12" opacity=".19" fill="#24354c" filter="url(#shade)"/>
+    <use href="#rack" y="7"/><use href="#rack" y="-13"/><use href="#rack" y="-33"/>
+    <path d="M-23-47L-5-54L23-44L5-37Z" fill="#00785f"/>
+    <path d="M-11-46L10-44M-2-49L0-41" stroke="white" stroke-width="2"/>
+  </g>
+  <g transform="translate(715 190)">
+    <use href="#machine" transform="scale(-1.16 1.16)"/>
+    <g transform="matrix(1.16 .255 0 1.16 -46 -69)">
+      <rect x="5" y="4" width="75" height="41" fill="#24466b" rx="2"/>
+      <path d="M6 38L29 16L45 29L57 21L79 39Z" fill="#4a8fdb"/>
+      <circle cx="65" cy="14" r="4" fill="#ffb775"/>
+      <path d="M6 38L24 25L42 35L61 29L79 39Z" fill="#56c4a4"/>
+      <rect x="11" y="40" width="62" height="2" rx="1" fill="#7c94b0"/>
+      <path d="M11 41H40" stroke="#fff" stroke-width="2"/><circle cx="41" cy="41" r="2" fill="white"/>
+    </g>
+  </g>
+  <g text-anchor="middle" class="node">
+    <text x="110" y="158">Video stream</text><text x="110" y="179" class="meta blueText">h1 · UDP<tspan class="assigned" display="none"> · Q1</tspan></text>
+    <text x="105" y="337">File transfer</text><text x="105" y="358" class="meta greenText">h3 · TCP<tspan class="assigned" display="none"> · Q0</tspan></text>
+    <text x="407" y="281">Open vSwitch</text><text x="407" y="303" class="meta">s1 · port 2</text>
+    <text x="715" y="263">Receiver</text><text x="715" y="284" class="meta">h2 · 10.0.0.2</text>
+    <text x="580" y="161" class="limitText">5 Mbps</text><text x="580" y="178" class="meta">Bottleneck</text>
+    <text x="211" y="79" class="meta smallhide">10 Mbps</text><text x="211" y="307" class="meta smallhide">10 Mbps</text>
+  </g>
+</svg>

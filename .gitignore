@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+runs/
+*.log
+benchmark_output.txt
+benchmark_single_stream.txt
+report.html
+.env
+.env.*
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 342" role="img" aria-labelledby="name desc">
+<title id="name">Video packet 70 at 184.98 milliseconds</title>
+<desc id="desc">The full shared buffer drops the packet. The separate video queue admits it and sends it after 2.22 milliseconds. One block represents one packet.</desc>
+<rect width="1100" height="342" rx="18" fill="#f3f6f9"/>
+<g font-family="Arial,sans-serif" fill="#162639">
+<path d="M30 30h19l17 28h14M30 58h12l6-10M80 30H68l-6 10" fill="none" stroke="#f35c26" stroke-width="8"/>
+<text x="99" y="55" font-weight="bold" font-size="30">Packet replay</text>
+<g font-family="monospace" font-size="17"><text x="1067" y="51" text-anchor="end" fill="#455865">SIMULATION  /  UDP #70  /  184.98 ms</text></g>
+<rect x="26" y="85" width="514" height="193" rx="12" fill="white" stroke="#d6dfe8"/>
+<rect x="560" y="85" width="514" height="193" rx="12" fill="white" stroke="#d6dfe8"/>
+<g font-size="24" font-weight="bold"><text x="55" y="129">Shared FIFO</text><text x="589" y="129">Priority QoS</text></g>
+<g font-family="monospace" font-weight="bold" font-size="17"><text x="510" y="129" text-anchor="end" fill="#bb380e">DROPPED</text><text x="1044" y="129" text-anchor="end" fill="#06755f">SENT</text></g>
+<svg x="55" y="150" width="455" height="60" viewBox="0 0 500 60" stroke-width="24" fill="none"><path d="M2 14h497M2 46h497" stroke-dasharray="16 4" stroke="#e7ebef"/><path stroke="#2265dd" d="M22 14h16M42 14h16M102 14h16M162 14h16M182 14h16M242 14h16M282 14h16M342 14h16M402 14h16M422 14h16M462 14h16M22 46h16M82 46h16M142 46h16M162 46h16M222 46h16M262 46h16M322 46h16M362 46h16M402 46h16M422 46h16M462 46h16"/><path stroke="#05876d" d="M2 14h16M62 14h16M82 14h16M122 14h16M142 14h16M202 14h16M222 14h16M262 14h16M302 14h16M322 14h16M362 14h16M382 14h16M442 14h16M482 14h16M2 46h16M42 46h16M62 46h16M102 46h16M122 46h16M182 46h16M202 46h16M242 46h16M282 46h16M302 46h16M342 46h16M382 46h16M442 46h16M482 46h16"/></svg>
+<svg x="589" y="150" width="455" height="60" viewBox="0 0 500 60" stroke-width="24" fill="none"><path d="M2 14h497M2 46h497" stroke-dasharray="16 4" stroke="#e7ebef"/><path stroke="#05876d" d="M2 46h16M22 46h16M42 46h16M62 46h16M82 46h16M102 46h16M122 46h16M142 46h16M162 46h16M182 46h16M202 46h16M222 46h16M242 46h16M262 46h16M282 46h16M302 46h16M322 46h16M342 46h16M362 46h16M382 46h16M402 46h16M422 46h16M442 46h16M462 46h16M482 46h16"/></svg>
+<g font-size="19" fill="#44505d"><text x="55" y="248">All 50 spaces occupied</text><text x="589" y="248">Video admitted · 2.22 ms wait</text></g>
+<g font-size="16" fill="#425269">
+<rect x="30" y="301" width="14" height="14" rx="3" fill="#2265dd"/><text x="52" y="314">Video</text>
+<rect x="122" y="301" width="14" height="14" rx="3" fill="#05876d"/><text x="144" y="314">File</text>
+<rect x="201" y="301" width="14" height="14" rx="3" fill="#e6ecf2" stroke="#c7d2de"/><text x="223" y="314">Free</text>
+<text x="1072" y="314" text-anchor="end">3 Mbps video + 4 Mbps download on a 5 Mbps link</text>
+</g></g></svg>
